@@ -17,26 +17,30 @@ class EditProfileScreen extends StatefulWidget {
 class _EditProfileScreenState extends State<EditProfileScreen> {
   late final TextEditingController _nameController;
   late final TextEditingController _aliasController;
-  late final TextEditingController _statusController;
+  late String _selectedStatus; // Changed to String to hold selected value
 
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
   File? _selectedImage;
+
+  final List<String> _availableStatuses = [
+    'Disponível para tocar',
+    'Em uma banda',
+  ];
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.profile.name);
     _aliasController = TextEditingController(text: widget.profile.alias);
-    _statusController = TextEditingController(text: widget.profile.status);
+    _selectedStatus = widget.profile.status; // Initialize with current status
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _aliasController.dispose();
-    _statusController.dispose();
-    super.dispose();
+    super.dispose(); // Removed _statusController.dispose()
   }
 
   Future<void> _pickImage() async {
@@ -71,7 +75,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         final updatedProfile = widget.profile.copyWith(
           name: _nameController.text,
           alias: _aliasController.text,
-          status: _statusController.text,
+          status: _selectedStatus, // Use selected status
           photoUrl: newPhotoUrl,
         );
 
@@ -184,15 +188,26 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               const SizedBox(height: 16),
 
-              TextFormField(
-                controller: _statusController,
+              DropdownButtonFormField<String>(
+                initialValue: _selectedStatus,
                 decoration: const InputDecoration(
-                  labelText: 'Status',
+                  labelText: 'Status de Disponibilidade',
                   border: OutlineInputBorder(),
                 ),
-                 validator: (value) {
+                items: _availableStatuses.map((String status) {
+                  return DropdownMenuItem<String>(
+                    value: status,
+                    child: Text(status),
+                  );
+                }).toList(),
+                onChanged: (String? newValue) {
+                  setState(() {
+                    _selectedStatus = newValue!;
+                  });
+                },
+                validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Por favor, insira um status.';
+                    return 'Por favor, selecione um status.';
                   }
                   return null;
                 },

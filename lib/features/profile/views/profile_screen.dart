@@ -8,6 +8,7 @@ import 'package:musiconnect/features/posts/widgets/post_card.dart';
 import 'package:musiconnect/features/profile/views/edit_profile_screen.dart';
 import 'package:musiconnect/features/profile/widgets/profile_header.dart';
 import 'package:musiconnect/features/profile/widgets/profile_content_tabs.dart';
+import 'package:musiconnect/widgets/report_content_dialog.dart'; // Added for reporting content
 
 class ProfileScreen extends StatefulWidget {
   final String? userId; // Optional: if null, show current user's profile
@@ -45,6 +46,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  void _showReportDialog(String contentId, String contentType) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return ReportContentDialog(
+          contentId: contentId,
+          contentType: contentType,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -80,7 +93,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _fetchUserProfile(); // Refresh profile after editing
               },
             ),
-          // Add more actions like settings, report user, etc.
+          if (!isCurrentUser)
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'report') {
+                  _showReportDialog(_userProfile!.uid, 'profile');
+                }
+              },
+              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                const PopupMenuItem<String>(
+                  value: 'report',
+                  child: Text('Denunciar Usuário'),
+                ),
+              ],
+            ),
         ],
       ),
       body: RefreshIndicator(

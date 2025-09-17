@@ -5,6 +5,9 @@ import 'package:musiconnect/features/posts/services/post_service.dart';
 import 'package:musiconnect/features/posts/widgets/comment_section.dart';
 import 'package:musiconnect/features/auth/services/auth_service.dart'; // For current user ID
 import 'package:musiconnect/features/auth/models/user_model.dart'; // For author details
+import 'package:musiconnect/features/posts/widgets/video_player_widget.dart'; // Added
+import 'package:musiconnect/features/posts/widgets/audio_player_widget.dart'; // Added
+import 'package:musiconnect/widgets/report_content_dialog.dart'; // Added for reporting content
 
 class PostDetailScreen extends StatefulWidget {
   final String postId;
@@ -50,6 +53,18 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     });
   }
 
+  void _showReportDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return ReportContentDialog(
+          contentId: widget.postId,
+          contentType: 'post',
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_post == null) {
@@ -62,6 +77,21 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Post'),
+        actions: [
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              if (value == 'report') {
+                _showReportDialog();
+              }
+            },
+            itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+              const PopupMenuItem<String>(
+                value: 'report',
+                child: Text('Denunciar Post'),
+              ),
+            ],
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -89,14 +119,20 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   ),
                   const SizedBox(height: 10.0),
                   Text(_post!.content, style: const TextStyle(fontSize: 16)),
-                  if (_post!.imageUrl != null || _post!.videoUrl != null || _post!.audioUrl != null)
+                  if (_post!.imageUrl != null)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10.0),
-                      child: _post!.imageUrl != null
-                          ? Image.network(_post!.imageUrl!)
-                          : _post!.videoUrl != null
-                              ? const Icon(Icons.videocam, size: 100) // Placeholder for video
-                              : const Icon(Icons.audiotrack, size: 100), // Placeholder for audio
+                      child: Image.network(_post!.imageUrl!),
+                    ),
+                  if (_post!.videoUrl != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10.0),
+                      child: VideoPlayerWidget(videoUrl: _post!.videoUrl!),
+                    ),
+                  if (_post!.audioUrl != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10.0),
+                      child: AudioPlayerWidget(audioUrl: _post!.audioUrl!),
                     ),
                   const SizedBox(height: 10.0),
                   Row(

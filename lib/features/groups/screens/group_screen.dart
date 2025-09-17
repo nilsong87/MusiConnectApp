@@ -114,28 +114,22 @@ class _GroupScreenState extends State<GroupScreen> {
                             if (isMember) {
                               await _groupRepository.leaveGroup(group.id, _currentUser.uid);
                               if (!mounted) return;
-                              if (mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Você saiu da trupe ${group.name}.')),
-                                );
-                              }
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Você saiu da trupe ${group.name}.')),
+                              );
                             } else {
                               await _groupRepository.joinGroup(group.id, _currentUser.uid);
                               if (!mounted) return;
-                              if (mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Você entrou na trupe ${group.name}!')),
-                                );
-                              }
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Você entrou na trupe ${group.name}!')),
+                              );
                             }
                           } catch (e) {
                             if (!mounted) return;
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Erro ao interagir com a trupe: ${e.toString()}')),
-                              );
-                            }
-                          } finally {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Erro ao interagir com a trupe: ${e.toString()}')),
+                            );
+                          } finally { // Correctly placed finally block
                             if (mounted) {
                               setState(() {
                                 _isLoadingAction = false; // Hide loading indicator

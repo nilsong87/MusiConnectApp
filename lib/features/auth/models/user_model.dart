@@ -14,6 +14,7 @@ class UserModel {
   final int postCount;
   final int profileViewCount;
   final DateTime createdAt;
+  final List<String> instruments; // Added
 
   UserModel({
     required this.uid,
@@ -29,6 +30,7 @@ class UserModel {
     this.postCount = 0,
     this.profileViewCount = 0,
     required this.createdAt,
+    this.instruments = const [], // Added
   });
 
   factory UserModel.fromFirestore(DocumentSnapshot doc) {
@@ -47,6 +49,7 @@ class UserModel {
       postCount: data['postCount'] ?? 0,
       profileViewCount: data['profileViewCount'] ?? 0,
       createdAt: (data['createdAt'] as Timestamp).toDate(),
+      instruments: List<String>.from(data['instruments'] ?? []), // Added
     );
   }
 
@@ -64,6 +67,7 @@ class UserModel {
       'postCount': postCount,
       'profileViewCount': profileViewCount,
       'createdAt': Timestamp.fromDate(createdAt),
+      'instruments': instruments, // Added
     };
   }
 
@@ -81,6 +85,7 @@ class UserModel {
     int? postCount,
     int? profileViewCount,
     DateTime? createdAt,
+    List<String>? instruments, // Added
   }) {
     return UserModel(
       uid: uid ?? this.uid,
@@ -96,6 +101,7 @@ class UserModel {
       postCount: postCount ?? this.postCount,
       profileViewCount: profileViewCount ?? this.profileViewCount,
       createdAt: createdAt ?? this.createdAt,
+      instruments: instruments ?? this.instruments, // Added
     );
   }
 }

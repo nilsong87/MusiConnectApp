@@ -1,4 +1,3 @@
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:musiconnect/features/posts/models/post_model.dart';
@@ -6,6 +5,8 @@ import 'package:musiconnect/features/posts/repository/posts_repository.dart';
 import 'package:musiconnect/features/profile/models/profile_model.dart';
 import 'package:musiconnect/features/profile/screens/edit_profile_screen.dart';
 import 'package:musiconnect/features/profile/widgets/profile_posts_grid.dart';
+import 'package:musiconnect/features/profile/views/select_instruments_screen.dart'; // Added
+import 'package:musiconnect/features/auth/models/user_model.dart'; // Added
 
 class ProfileScreen extends StatefulWidget {
   final ProfileModel profile;
@@ -28,7 +29,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _navigateToEditScreen() async {
-    final result = await Navigator.of(context).push<ProfileModel>(
+    final result = await Navigator.of(context).push<ProfileModel>( 
       MaterialPageRoute(
         builder: (ctx) => EditProfileScreen(profile: _currentProfile),
       ),
@@ -37,6 +38,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (result != null) {
       setState(() {
         _currentProfile = result;
+      });
+    }
+  }
+
+  void _navigateToSelectInstrumentsScreen() async {
+    // Assuming you have a way to get the full UserModel from ProfileModel
+    // For now, we'll pass the current ProfileModel and convert it to UserModel
+    // This is a placeholder, ideally you'd fetch the full UserModel here
+    final userModel = UserModel(
+      uid: _currentProfile.uid,
+      email: '', // Placeholder
+      name: _currentProfile.name,
+      username: _currentProfile.alias,
+      profileImageUrl: _currentProfile.photoUrl,
+      bio: '', // Placeholder
+      isBand: false, // Placeholder
+      friends: [], // Placeholder
+      groups: [], // Placeholder
+      bandStatus: '', // Placeholder
+      postCount: _currentProfile.postCount,
+      profileViewCount: _currentProfile.profileViewCount,
+      createdAt: DateTime.now(), // Placeholder
+      instruments: _currentProfile.instruments,
+    );
+
+    final result = await Navigator.of(context).push<List<String>>(
+      MaterialPageRoute(
+        builder: (ctx) => SelectInstrumentsScreen(user: userModel),
+      ),
+    );
+
+    if (result != null) {
+      setState(() {
+        _currentProfile = _currentProfile.copyWith(instruments: result);
       });
     }
   }
@@ -59,6 +94,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               IconButton(
                 icon: const Icon(Icons.edit),
                 onPressed: _navigateToEditScreen,
+              ),
+            if (isCurrentUserProfile) // Add button for instruments
+              IconButton(
+                icon: const Icon(Icons.music_note),
+                onPressed: _navigateToSelectInstrumentsScreen,
               ),
           ],
         ),
@@ -105,6 +145,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           _buildStatColumn('Visto', _currentProfile.profileViewCount.toString()),
                         ],
                       ),
+                      // Display instruments
+                      if (_currentProfile.instruments.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 16.0),
+                          child: Wrap(
+                            spacing: 8.0,
+                            runSpacing: 4.0,
+                            children: _currentProfile.instruments.map((instrument) {
+                              return Chip(
+                                label: Text(instrument),
+                                avatar: _getInstrumentIcon(instrument),
+                              );
+                            }).toList(),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -180,6 +235,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ],
     );
+  }
+
+  Widget _getInstrumentIcon(String instrument) {
+    switch (instrument) {
+      case 'Guitarra':
+        return Icon(Icons.music_note, size: 18); // Changed to music_note
+      case 'Baixo':
+        return Icon(Icons.music_note, size: 18); // Generic music note
+      case 'Bateria':
+        return Icon(Icons.circle, size: 18); // Generic circle
+      case 'Teclado':
+        return Icon(Icons.piano, size: 18);
+      case 'Vocal':
+        return Icon(Icons.mic, size: 18);
+      case 'Violão':
+        return Icon(Icons.music_note, size: 18); // Generic music note
+      case 'Saxofone':
+        return Icon(Icons.music_note, size: 18); // Generic music note
+      case 'Trompete':
+        return Icon(Icons.music_note, size: 18); // Generic music note
+      case 'Violino':
+        return Icon(Icons.music_note, size: 18); // Generic music note
+      case 'Flauta':
+        return Icon(Icons.music_note, size: 18); // Generic music note
+      case 'Bateria Eletrônica':
+        return Icon(Icons.circle, size: 18); // Generic circle
+      case 'DJ':
+        return Icon(Icons.speaker, size: 18);
+      default:
+        return Icon(Icons.music_note, size: 18);
+    }
   }
 }
 

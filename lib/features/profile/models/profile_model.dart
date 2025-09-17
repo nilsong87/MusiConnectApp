@@ -9,6 +9,7 @@ class ProfileModel {
   final int postCount;
   final int profileViewCount;
   final List<String> bandUids; // IDs das bandas em que o usuário está
+  final List<String> instruments; // Added
 
   ProfileModel({
     required this.uid,
@@ -20,6 +21,7 @@ class ProfileModel {
     required this.postCount,
     required this.profileViewCount,
     required this.bandUids,
+    this.instruments = const [], // Added
   });
 
   // Método para criar um ProfileModel a partir de um mapa (vindo do Firestore)
@@ -34,6 +36,7 @@ class ProfileModel {
       postCount: map['postCount'] ?? 0,
       profileViewCount: map['profileViewCount'] ?? 0,
       bandUids: List<String>.from(map['bandUids'] ?? []),
+      instruments: List<String>.from(map['instruments'] ?? []), // Added
     );
   }
 
@@ -49,6 +52,7 @@ class ProfileModel {
       'postCount': postCount,
       'profileViewCount': profileViewCount,
       'bandUids': bandUids,
+      'instruments': instruments, // Added
     };
   }
 
@@ -63,6 +67,7 @@ class ProfileModel {
     int? postCount,
     int? profileViewCount,
     List<String>? bandUids,
+    List<String>? instruments, // Added
   }) {
     return ProfileModel(
       uid: uid ?? this.uid,
@@ -74,6 +79,7 @@ class ProfileModel {
       postCount: postCount ?? this.postCount,
       profileViewCount: profileViewCount ?? this.profileViewCount,
       bandUids: bandUids ?? this.bandUids,
+      instruments: instruments ?? this.instruments, // Added
     );
   }
 }

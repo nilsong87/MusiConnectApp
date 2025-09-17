@@ -113,9 +113,10 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () async {
               if (_currentUser == null) return;
 
+              final messenger = ScaffoldMessenger.of(context);
               // Mostrar um indicador de carregamento
-              if (!mounted) return; // Added mounted check
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Carregando perfil...')));
+              if (!mounted) return;
+              messenger.showSnackBar(const SnackBar(content: Text('Carregando perfil...')));
 
               try {
                 final profile = await ProfileRepository().getProfile(_currentUser.uid);
@@ -124,7 +125,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 }
               } catch (e) {
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao carregar perfil: ${e.toString()}')));
+                  messenger.showSnackBar(SnackBar(content: Text('Erro ao carregar perfil: ${e.toString()}')));
                 }
               }
             },

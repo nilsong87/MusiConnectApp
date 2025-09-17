@@ -3,8 +3,8 @@ import 'package:musiconnect/features/comments/services/comment_service.dart'; //
 import 'package:musiconnect/features/comments/models/comment_model.dart'; // Will create this next
 import 'package:musiconnect/features/auth/services/auth_service.dart';
 import 'package:musiconnect/features/auth/models/user_model.dart';
-
 import 'package:firebase_auth/firebase_auth.dart'; // Import for FirebaseAuth.instance.currentUser
+import 'package:musiconnect/widgets/report_content_dialog.dart'; // Added for reporting content
 
 class CommentSection extends StatefulWidget {
   final String postId;
@@ -35,6 +35,18 @@ class _CommentSectionState extends State<CommentSection> {
       content: _commentController.text,
     );
     _commentController.clear();
+  }
+
+  void _showReportDialog(String contentId, String contentType) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return ReportContentDialog(
+          contentId: contentId,
+          contentType: contentType,
+        );
+      },
+    );
   }
 
   @override
@@ -105,9 +117,27 @@ class _CommentSectionState extends State<CommentSection> {
                       ),
                       title: Text(author?.name ?? 'Usuário Desconhecido'),
                       subtitle: Text(comment.content),
-                      trailing: Text(
-                        '${comment.timestamp.hour}:${comment.timestamp.minute.toString().padLeft(2, '0')}',
-                        style: const TextStyle(fontSize: 10, color: Colors.grey),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${comment.timestamp.hour}:${comment.timestamp.minute.toString().padLeft(2, '0')}',
+                            style: const TextStyle(fontSize: 10, color: Colors.grey),
+                          ),
+                          PopupMenuButton<String>(
+                            onSelected: (value) {
+                              if (value == 'report') {
+                                _showReportDialog(comment.id, 'comment');
+                              }
+                            },
+                            itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                              const PopupMenuItem<String>(
+                                value: 'report',
+                                child: Text('Denunciar Comentário'),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     );
                   },

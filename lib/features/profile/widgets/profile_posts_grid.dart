@@ -22,16 +22,31 @@ class ProfilePostsGrid extends StatelessWidget {
       itemCount: posts.length,
       itemBuilder: (context, index) {
         final post = posts[index];
-        Widget imageWidget;
+        Widget mediaPreviewWidget;
 
         if (post.imageUrl != null) {
-          imageWidget = Image.network(post.imageUrl!, fit: BoxFit.cover);
+          mediaPreviewWidget = Image.network(post.imageUrl!, fit: BoxFit.cover);
         } else if (post.videoUrl != null) {
-          imageWidget = const Center(child: Icon(Icons.videocam, size: 40, color: Colors.white));
+          // For grid, just show a video icon, actual player in detail screen
+          mediaPreviewWidget = Stack(
+            alignment: Alignment.center,
+            children: [
+              // You might want a thumbnail here if available
+              Container(color: Colors.black),
+              const Icon(Icons.play_circle_fill, size: 40, color: Colors.white),
+            ],
+          );
         } else if (post.audioUrl != null) {
-          imageWidget = const Center(child: Icon(Icons.audiotrack, size: 40, color: Colors.white));
+          // For grid, just show an audio icon, actual player in detail screen
+          mediaPreviewWidget = Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(color: Colors.blueGrey),
+              const Icon(Icons.music_note, size: 40, color: Colors.white),
+            ],
+          );
         } else {
-          imageWidget = const Center(child: Icon(Icons.broken_image, size: 40, color: Colors.white));
+          mediaPreviewWidget = const Center(child: Icon(Icons.broken_image, size: 40, color: Colors.white));
         }
 
         return GestureDetector(
@@ -44,7 +59,7 @@ class ProfilePostsGrid extends StatelessWidget {
           },
           child: Container(
             color: Colors.grey[800], // Background color for video/audio placeholders
-            child: imageWidget,
+            child: mediaPreviewWidget,
           ),
         );
       },
